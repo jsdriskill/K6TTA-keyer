@@ -15,8 +15,10 @@
 #define PIN_MSG2           10
 #define PIN_MSG3           11
 
-#define PIN_ENC_A          6
-#define PIN_ENC_B          7
+/* A and B are swapped relative to the prototype: the PCB wires the
+ * encoder the other way round, so this keeps clockwise = increase. */
+#define PIN_ENC_A          7
+#define PIN_ENC_B          6
 #define PIN_ENC_SW         8
 
 /* Quadrature transitions per physical detent (click). Most mechanical
