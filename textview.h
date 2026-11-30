@@ -12,7 +12,7 @@
 #define TEXT_COLS 11
 
 void textview_put(char c);                  /* ' ' = word space; others are shown as given */
-void textview_reset(void);                  /* blank the screen model (tests; the firmware never clears it) */
+void textview_reset(void);                  /* blank the screen model (encoder 3 s hold) */
 bool textview_started(void);                /* any character since boot */
 const char *textview_line(int row);         /* TEXT_COLS characters, padded with spaces, NUL-terminated */
 

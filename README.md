@@ -10,8 +10,8 @@ CW paddle keyer for RP2040 with SSD1306 UI, rotary encoder setup, flash-backed s
 | Dash paddle (active low, external pull-up) | 3 |
 | TX key out | 4 |
 | Sidetone (PWM sine) | 5 |
-| Encoder A | 6 |
-| Encoder B | 7 |
+| Encoder A | 7 (6 on the prototype) |
+| Encoder B | 6 (7 on the prototype) |
 | Encoder switch | 8 |
 | Message button 1 / 2 / 3 (active low, pull-up) | 9 / 10 / 11 |
 | OLED SDA (I2C0) | 12 |
@@ -98,7 +98,8 @@ Open the CDC port (`/dev/ttyACM0`, any baud rate), send the host-open command (`
 ## Controls
 
 - Encoder: WPM on the home screen; current menu value in setup
-- Click: enter setup, then advance items; last click saves to flash and returns home
+- Click: enter setup, then advance items; last click saves to flash and returns home (a click registers on release)
+- Hold 3 s: clear the sent/decoded text
 
 ## Power-up
 
@@ -112,7 +113,7 @@ Click the encoder to open the menu and again to step to the next page. Each page
 
 ## Main screen
 
-The speed (large digits) and the mode are shown at boot. As soon as anything is sent, the screen switches to the text that has been sent, in large type: four lines of 11 characters, word wrapped, scrolling up one line at a time when the bottom line is full. It shows what the paddles sent (decoded with the same Morse table the WinKeyer sender uses; the prosigns BT, AR and SK are shown as `<BT>`, `<AR>` and `<SK>`, and a pattern that is not a character shows `*`), plus stored messages and text sent from the WinKeyer port. The text stays until reboot. Turning the encoder, or a speed change from the WinKeyer host, shows the speed for 3 seconds (each change restarts the timer), then the text returns. In bug and straight-key modes nothing is decoded and the speed screen stays. The TEXT setting in the setup menu (last page) turns the text display off, which leaves the speed screen on all the time.
+The speed (large digits) and the mode are shown at boot. As soon as anything is sent, the screen switches to the text that has been sent, in large type: four lines of 11 characters, word wrapped, scrolling up one line at a time when the bottom line is full. It shows what the paddles sent (decoded with the same Morse table the WinKeyer sender uses; the prosigns BT, AR and SK are shown as `<BT>`, `<AR>` and `<SK>`, and a pattern that is not a character shows `*`), plus stored messages and text sent from the WinKeyer port. The text stays until reboot, or until you hold the encoder button for 3 seconds, which clears it (the speed screen then shows until the next character). Turning the encoder, or a speed change from the WinKeyer host, shows the speed for 3 seconds (each change restarts the timer), then the text returns. In bug and straight-key modes nothing is decoded and the speed screen stays. The TEXT setting in the setup menu (last page) turns the text display off, which leaves the speed screen on all the time.
 
 ## Stored messages
 

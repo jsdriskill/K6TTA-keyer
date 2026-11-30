@@ -3,6 +3,7 @@
 #include "config.h"
 #include "flash_settings.h"
 #include "encoder.h"
+#include "textview.h"
 #include "display.h"
 #include "keyer.h"
 #include "messages.h"
@@ -48,7 +49,15 @@ int main(void) {
         keyer_tick();
 
         int8_t delta = encoder_get_delta();
-        bool click = encoder_button_pressed();
+        enc_button_t button = encoder_button_poll();
+        bool click = button == ENC_BTN_CLICK;
+
+        /* A 3 s hold clears the decoded text (except in the message editor,
+         * which has its own use for the encoder). The screen then shows the
+         * speed until the next character, as it does at boot. */
+        if (button == ENC_BTN_LONG && !msg_edit_active()) {
+            textview_reset();
+        }
 
         /* Stored-message buttons and editor. While the editor is open it owns
          * the encoder; the click that closes it must not also open the menu. */

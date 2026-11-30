@@ -91,21 +91,27 @@ int8_t encoder_get_delta(void) {
     return d;
 }
 
-/* Encoder push button: one click per press.
+/* Encoder push button: a short press is a click, a long hold is a long press.
  *
- * The switch is debounced in both directions with a small state machine: a press
- * counts once the line has stayed low for ENC_SW_PRESS_MS, and the button is not
- * ready for another click until the line has stayed high for ENC_SW_RELEASE_MS.
- * Contact bounce on either edge (short pulses of the opposite level) is ignored,
- * and holding the button does not repeat. */
+ * The switch is debounced in both directions with a small state machine: the
+ * button counts as down once the line has stayed low for ENC_SW_PRESS_MS, and
+ * as up once it has stayed high for ENC_SW_RELEASE_MS. Contact bounce on either
+ * edge (short pulses of the opposite level) is ignored.
+ *
+ * The click is reported on release, so that a hold can be told apart from it:
+ * a hold that reaches ENC_SW_LONG_MS reports ENC_BTN_LONG once, while still
+ * held, and its release then reports nothing. Holding does not repeat. */
 #define ENC_SW_PRESS_MS    20
 #define ENC_SW_RELEASE_MS  50
+#define ENC_SW_LONG_MS     3000
 
 static bool sw_pressed;         /* debounced state */
 static bool sw_cand;            /* raw level being timed */
 static uint32_t sw_since;       /* when sw_cand last changed */
+static uint32_t sw_down_at;     /* when the debounced press began */
+static bool sw_long_sent;       /* this press has already reported ENC_BTN_LONG */
 
-bool encoder_button_pressed(void) {
+enc_button_t encoder_button_poll(void) {
     uint32_t now = to_ms_since_boot(get_absolute_time());
     bool raw = !gpio_get(PIN_ENC_SW);
 
@@ -116,8 +122,18 @@ bool encoder_button_pressed(void) {
         uint32_t need = sw_cand ? ENC_SW_PRESS_MS : ENC_SW_RELEASE_MS;
         if ((uint32_t)(now - sw_since) >= need) {
             sw_pressed = sw_cand;
-            return sw_pressed;      /* true once, on the press */
+            if (sw_pressed) {
+                sw_down_at = sw_since;      /* time the hold from the first low */
+                sw_long_sent = false;
+            } else if (!sw_long_sent) {
+                return ENC_BTN_CLICK;       /* released before the long-press time */
+            }
         }
     }
-    return false;
+
+    if (sw_pressed && !sw_long_sent && (uint32_t)(now - sw_down_at) >= ENC_SW_LONG_MS) {
+        sw_long_sent = true;
+        return ENC_BTN_LONG;
+    }
+    return ENC_BTN_NONE;
 }
