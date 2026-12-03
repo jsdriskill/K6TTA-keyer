@@ -25,6 +25,7 @@ void settings_init(void) {
         sys_config.autospace = 0;
         sys_config.first_extension = 0;
         sys_config.show_text = 1;
+        sys_config.vband = VBAND_OFF;
         memset(sys_config.messages, 0, sizeof(sys_config.messages));
         settings_save();
     }
@@ -33,6 +34,11 @@ void settings_init(void) {
      * (0xFF): only an explicit 0 turns the text off. */
     if (sys_config.show_text > 1) {
         sys_config.show_text = 1;
+    }
+
+    /* Saves from before the VBand setting have erased flash (0xFF) there. */
+    if (sys_config.vband > VBAND_PADDLE) {
+        sys_config.vband = VBAND_OFF;
     }
 
     /* Older saves have erased flash (0xFF) where the messages now live; any

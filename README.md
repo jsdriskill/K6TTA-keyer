@@ -1,6 +1,6 @@
 # K6TTA Keyer (Raspberry Pi Pico)
 
-CW paddle keyer for RP2040 with SSD1306 UI, rotary encoder setup, flash-backed settings, and a USB composite device: K1EL WinKeyer v2-style serial port, a USB audio source that mirrors the sidetone, and USB MIDI key events.
+CW paddle keyer for RP2040 with SSD1306 UI, rotary encoder setup, flash-backed settings, and a USB composite device: K1EL WinKeyer v2-style serial port, a USB audio source that mirrors the sidetone, USB MIDI key events, and a USB keyboard interface for VBand.
 
 ## Pins
 
@@ -59,6 +59,7 @@ The keyer enumerates as one composite device ("K6TTA Keyer"):
 | Serial (CDC) | WinKeyer v2-style port |
 | Audio | A mono 48 kHz, 16-bit USB microphone ("K6TTA Keyer Sidetone", UAC2). It carries the same sidetone as the buzzer (same frequency, 4 ms attack/release ramps), but it is always on: the menu's sidetone switch only turns off the local speaker/headphone output. Mute the device on the computer if you don't want it. Windows needs 10 (1703) or later; macOS and Linux work out of the box. |
 | MIDI | A class-compliant MIDI device ("K6TTA Keyer MIDI") |
+| Keyboard (HID) | A boot keyboard ("K6TTA Keyer VBand") that sends only Left/Right Ctrl, and only when the VBAND setting is on. See [VBand](#vband). |
 | Reset | Raspberry Pi's vendor reset interface ("K6TTA Keyer Reset"), used by `picotool load -f` to reboot into BOOTSEL. No driver needed on Linux or macOS. |
 
 ### MIDI messages
@@ -71,6 +72,18 @@ MIDI follows the [Vail adapter MIDI spec](https://github.com/Vail-CW/vail-adapte
 | Key up | Note Off, note 0 (`80 00 00`) |
 
 The keyer does its own iambic/ultimatic/bug timing, so it reports keyed elements on note 0 (as Vail adapters do in their keyer modes) rather than raw paddle contacts on notes 1 and 2. Incoming MIDI (mode, speed, keyer-type messages) is ignored: configure the keyer from its menu or over WinKeyer.
+
+### VBand
+
+[VBand](https://hamradio.solutions/vband/) reads the keyboard: Left Ctrl is the dit paddle (or a straight key) and Right Ctrl is the dah paddle, as with VBand's own USB adapter and the Vail adapter's keyboard mode. The VBAND page in the setup menu chooses what the keyer sends:
+
+| VBAND | Keystrokes | Set VBand's key type to |
+| --- | --- | --- |
+| OFF (default) | none | |
+| KEYED | Left Ctrl while the keyer's output is down: the keyer's own timing, stored messages and WinKeyer text | Straight key |
+| PADDLE | the paddle contacts themselves, dit = Left Ctrl, dah = Right Ctrl; VBand does the iambic timing | Iambic (A or B, as you like) |
+
+Only the Ctrl modifier is sent, so nothing is ever typed, but the keystrokes go to whichever window has focus: keep the VBand tab focused, and turn VBAND off when you are done, since a Ctrl held by the paddle changes what other programs do with mouse clicks and keys. The rig output and sidetone keep working in both modes, so unplug the rig (or put it in a mode that doesn't transmit) if you practise on VBand with it connected.
 
 ### Keyer behaviour (K3NG-compatible)
 
@@ -107,13 +120,13 @@ The paddle inputs (GPIO 2 and 3) are plain inputs with the internal pull-up and 
 
 ## Setup menu
 
-Click the encoder to open the menu and again to step to the next page. Each page shows what is being changed on the top line (large type, centred), its value on the line below (large type, inverted), and the page number (for example 3/9) at the bottom. Turn the encoder to change the value.
+Click the encoder to open the menu and again to step to the next page. Each page shows what is being changed on the top line (large type, centred), its value on the line below (large type, inverted), and the page number (for example 3/10) at the bottom. Turn the encoder to change the value.
 
 **EXTEND 1ST ELEMENT** (0-25 ms) lengthens the first dit or dah of a transmission, to make up for the radio's receive-to-transmit switching (semi break-in, or an amplifier relay keyed by the radio) clipping it. A transmission starts after the key has been up for at least 250 ms, so letters and words sent in a normal flow are not affected. Leave it at 0 with full QSK.
 
 ## Main screen
 
-The speed (large digits) and the mode are shown at boot. As soon as anything is sent, the screen switches to the text that has been sent, in large type: four lines of 11 characters, word wrapped, scrolling up one line at a time when the bottom line is full. It shows what the paddles sent (decoded with the same Morse table the WinKeyer sender uses; the prosigns BT, AR and SK are shown as `<BT>`, `<AR>` and `<SK>`, and a pattern that is not a character shows `*`), plus stored messages and text sent from the WinKeyer port. The text stays until reboot, or until you hold the encoder button for 3 seconds, which clears it (the speed screen then shows until the next character). Turning the encoder, or a speed change from the WinKeyer host, shows the speed for 3 seconds (each change restarts the timer), then the text returns. In bug and straight-key modes nothing is decoded and the speed screen stays. The TEXT setting in the setup menu (last page) turns the text display off, which leaves the speed screen on all the time.
+The speed (large digits) and the mode are shown at boot. As soon as anything is sent, the screen switches to the text that has been sent, in large type: four lines of 11 characters, word wrapped, scrolling up one line at a time when the bottom line is full. It shows what the paddles sent (decoded with the same Morse table the WinKeyer sender uses; the prosigns BT, AR and SK are shown as `<BT>`, `<AR>` and `<SK>`, and a pattern that is not a character shows `*`), plus stored messages and text sent from the WinKeyer port. The text stays until reboot, or until you hold the encoder button for 3 seconds, which clears it (the speed screen then shows until the next character). Turning the encoder, or a speed change from the WinKeyer host, shows the speed for 3 seconds (each change restarts the timer), then the text returns. In bug and straight-key modes nothing is decoded and the speed screen stays. The TEXT setting in the setup menu (page 9) turns the text display off, which leaves the speed screen on all the time.
 
 ## Stored messages
 

@@ -44,6 +44,11 @@ typedef enum {
     KEYER_MODE_STRAIGHT
 } KeyerMode;
 
+/* VBand (hamradio.solutions/vband) over the USB keyboard interface */
+#define VBAND_OFF     0    /* no keystrokes */
+#define VBAND_KEYED   1    /* the keyer's output as Left Ctrl: set VBand to straight key */
+#define VBAND_PADDLE  2    /* raw paddles, dit = Left Ctrl, dah = Right Ctrl: set VBand to iambic */
+
 typedef struct __attribute__((packed)) {
     uint8_t  magic;
     uint8_t  wpm;
@@ -58,6 +63,8 @@ typedef struct __attribute__((packed)) {
     uint8_t  show_text;         /* 1 = decoded text on the main screen, 0 = speed only. This byte held the
                                    sidetone volume (1..10) in older saves, so anything but 0 reads as on. */
     char     messages[MSG_SLOTS][MSG_MAX_LEN];   /* stored messages: NUL-terminated unless full; empty = first byte 0 */
+    uint8_t  vband;             /* VBAND_OFF / VBAND_KEYED / VBAND_PADDLE (USB keyboard Ctrl keys). Added after the
+                                   messages so older saves keep them; erased flash (0xFF) reads as off. */
 } ConfigSettings;
 
 extern ConfigSettings sys_config;

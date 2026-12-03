@@ -335,9 +335,14 @@ static void render_menu_page(uint8_t menu_item) {
             snprintf(label2, sizeof(label2), "1ST ELEMENT");
             snprintf(value, sizeof(value), "%d MS", sys_config.first_extension);
             break;
-        default:
+        case 8:
             snprintf(label, sizeof(label), "TEXT");
             snprintf(value, sizeof(value), "%s", sys_config.show_text ? "ON" : "OFF");
+            break;
+        default:
+            snprintf(label, sizeof(label), "VBAND");
+            snprintf(value, sizeof(value), "%s", sys_config.vband == VBAND_KEYED ? "KEYED" :
+                                                 sys_config.vband == VBAND_PADDLE ? "PADDLE" : "OFF");
             break;
     }
     if (label2[0] != '\0') {

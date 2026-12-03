@@ -4,7 +4,7 @@
 #include "config.h"
 
 /* number of setup menu pages */
-#define MENU_ITEM_COUNT 9
+#define MENU_ITEM_COUNT 10
 
 void display_init(void);
 void display_update_ui(bool menu_active, uint8_t menu_item);   /* render + one flush step */

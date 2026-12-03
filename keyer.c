@@ -725,6 +725,7 @@ void keyer_tick(void) {
     bool raw_dit  = sys_config.paddle_swap ? pin_dash : pin_dit;
     bool raw_dash = sys_config.paddle_swap ? pin_dit  : pin_dash;
     bool paddle_down = raw_dit || raw_dash;
+    usb_paddle_event(raw_dit, raw_dash);    /* VBand paddle mode (raw contacts) */
 
     tick_now = now;
     tx_pull();

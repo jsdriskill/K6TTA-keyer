@@ -27,11 +27,17 @@
  * Shared state between the cores
  * ---------------------------------------------------------------------- */
 static volatile bool key_down;          /* written by core 0, read by core 1 */
+static volatile bool paddle_dit, paddle_dah;
 static volatile bool app_ready;
 static volatile bool core1_ready;
 
 void usb_key_event(bool down) {
     key_down = down;
+}
+
+void usb_paddle_event(bool dit, bool dah) {
+    paddle_dit = dit;
+    paddle_dah = dah;
 }
 
 bool usb_key_state(void) {
@@ -101,6 +107,67 @@ static void midi_service(void) {
     }
 }
 
+/* ------------------------------------------------------------------------
+ * VBand (hamradio.solutions/vband): HID keyboard Ctrl keys
+ *
+ * VBand reads Left Ctrl as dit (or the straight key) and Right Ctrl as dah,
+ * like its own USB adapter and the Vail adapter's keyboard mode. Only the
+ * modifier byte of the boot keyboard report is used, so no character is ever
+ * typed. The keystrokes go to whichever window has focus, which is why this
+ * is off unless chosen in the menu.
+ *   VBAND_KEYED:  the keyer's own output (paddles, memories, WinKeyer text)
+ *                 as Left Ctrl. Set VBand to "straight key".
+ *   VBAND_PADDLE: the raw paddle contacts, dit = Left Ctrl, dah = Right Ctrl;
+ *                 VBand does the iambic keying. Set VBand to iambic paddles.
+ * ---------------------------------------------------------------------- */
+static uint8_t hid_mods_sent;   /* modifier byte last delivered */
+
+static void hid_service(void) {
+    uint8_t want = 0;
+    switch (sys_config.vband) {
+        case VBAND_KEYED:
+            if (key_down) {
+                want = KEYBOARD_MODIFIER_LEFTCTRL;
+            }
+            break;
+        case VBAND_PADDLE:
+            if (paddle_dit) {
+                want |= KEYBOARD_MODIFIER_LEFTCTRL;
+            }
+            if (paddle_dah) {
+                want |= KEYBOARD_MODIFIER_RIGHTCTRL;
+            }
+            break;
+        default:
+            break;              /* off: releases anything still held */
+    }
+    if (want == hid_mods_sent) {
+        return;
+    }
+    if (!tud_hid_ready()) {
+        if (!tud_mounted() || tud_suspended()) {
+            hid_mods_sent = 0;  /* host gone: it has released everything */
+        }
+        return;                 /* busy: retry next pass, so no change is lost */
+    }
+    if (tud_hid_keyboard_report(0, want, NULL)) {
+        hid_mods_sent = want;
+    }
+}
+
+/* HID callbacks required by TinyUSB. Nothing is read back from the host
+ * (the keyboard LED report is ignored). */
+uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_t report_type,
+                               uint8_t *buffer, uint16_t reqlen) {
+    (void)instance; (void)report_id; (void)report_type; (void)buffer; (void)reqlen;
+    return 0;
+}
+
+void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_t report_type,
+                           uint8_t const *buffer, uint16_t bufsize) {
+    (void)instance; (void)report_id; (void)report_type; (void)buffer; (void)bufsize;
+}
+
 static void core1_main(void) {
     /* Allow core 0 to pause this core while it writes flash. */
     flash_safe_execute_core_init();
@@ -114,6 +181,7 @@ static void core1_main(void) {
     while (true) {
         tud_task();
         midi_service();
+        hid_service();
         if (app_ready) {
             winkeyer_process();
         }

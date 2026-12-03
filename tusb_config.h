@@ -5,7 +5,8 @@
  * TinyUSB configuration: one composite full-speed device with
  *   - CDC serial   (WinKeyer protocol)
  *   - UAC2 audio   (mono 48 kHz 16-bit microphone: the mirrored sidetone)
- *   - USB MIDI     (key events for VBand / Vail style web apps)
+ *   - USB MIDI     (key events for Vail style web apps)
+ *   - HID keyboard (Left/Right Ctrl key events for VBand; off unless enabled in the menu)
  */
 
 #define CFG_TUSB_RHPORT0_MODE       (OPT_MODE_DEVICE)
@@ -14,7 +15,7 @@
 
 #define CFG_TUD_CDC                 1
 #define CFG_TUD_MSC                 0
-#define CFG_TUD_HID                 0
+#define CFG_TUD_HID                 1
 #define CFG_TUD_MIDI                1
 #define CFG_TUD_AUDIO               1
 #define CFG_TUD_VENDOR              0
@@ -23,6 +24,9 @@
 #define CFG_TUD_CDC_RX_BUFSIZE      64
 #define CFG_TUD_CDC_TX_BUFSIZE      64
 #define CFG_TUD_CDC_EP_BUFSIZE      64
+
+/* HID keyboard: 8-byte boot keyboard reports */
+#define CFG_TUD_HID_EP_BUFSIZE      8
 
 /* MIDI */
 #define CFG_TUD_MIDI_RX_BUFSIZE     64

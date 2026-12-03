@@ -6,7 +6,7 @@
 
 /*
  * USB composite device: CDC serial (WinKeyer), UAC2 audio source (sidetone
- * mirror) and USB MIDI (key events).
+ * mirror), USB MIDI (key events) and an HID keyboard (VBand Ctrl keys).
  *
  * All TinyUSB calls run on core 1. Core 0 (keyer, display, encoder) only
  * touches usb_key_event(), which passes one flag across, so slow display I2C
@@ -33,6 +33,10 @@ bool usb_key_state(void);
 /* Key state changed (true = key down). Safe to call every tick; only core 0
  * calls it. Drives the mirrored sidetone and the MIDI note. */
 void usb_key_event(bool down);
+
+/* Raw paddle contacts (after paddle swap), reported every keyer tick from
+ * core 0. Used for VBand paddle mode, where the host does the keying. */
+void usb_paddle_event(bool dit, bool dah);
 
 /* CDC helpers for winkeyer.c (core 1 only). Return PICO_ERROR_TIMEOUT if no
  * byte arrived within timeout_us. */

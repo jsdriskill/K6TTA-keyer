@@ -1,6 +1,6 @@
 /*
  * USB descriptors for the composite device: UAC2 microphone (sidetone mirror),
- * CDC serial (WinKeyer) and USB MIDI (key events).
+ * CDC serial (WinKeyer), USB MIDI (key events) and an HID keyboard (VBand).
  *
  * Structure follows the TinyUSB audio_test / cdc_uac2 / midi_test examples
  * (MIT licensed, Copyright (c) 2019 Ha Thach, tinyusb.org).
@@ -27,8 +27,10 @@
  * allocation if you distribute this device.
  */
 #define _PID_MAP(itf, n)  ((CFG_TUD_##itf) << (n))
-#define USB_PID           (0x4000 | _PID_MAP(CDC, 0) | _PID_MAP(MSC, 1) | _PID_MAP(HID, 2) | \
-                           _PID_MAP(MIDI, 3) | _PID_MAP(AUDIO, 4) | _PID_MAP(VENDOR, 5))
+/* The HID keyboard was added after 0x4019 was in use (picotool commands and
+ * udev rules refer to it), so the PID is kept and bcdDevice is raised
+ * instead, which makes Windows read the new interface list. */
+#define USB_PID           0x4019
 
 //--------------------------------------------------------------------+
 // Device descriptor
@@ -46,7 +48,7 @@ static tusb_desc_device_t const desc_device = {
 
     .idVendor           = 0xCafe,
     .idProduct          = USB_PID,
-    .bcdDevice          = 0x0100,
+    .bcdDevice          = 0x0101,   /* 1.01: HID keyboard added */
 
     .iManufacturer      = 0x01,
     .iProduct           = 0x02,
@@ -69,6 +71,7 @@ enum {
     ITF_NUM_CDC_DATA,
     ITF_NUM_MIDI,                /* MIDI uses 2 interfaces: 4, 5 */
     ITF_NUM_MIDI_STREAMING,
+    ITF_NUM_HID,                 /* HID keyboard (VBand) */
     ITF_NUM_RESET,               /* Raspberry Pi reset interface (picotool) */
     ITF_NUM_TOTAL
 };
@@ -79,6 +82,18 @@ enum {
 #define EPNUM_CDC_IN      0x83
 #define EPNUM_MIDI_OUT    0x04
 #define EPNUM_MIDI_IN     0x84
+#define EPNUM_HID_IN      0x85
+
+/* Boot keyboard report: modifiers, reserved, six key codes. Only the
+ * modifier byte (Left/Right Ctrl) is ever set. */
+static uint8_t const desc_hid_report[] = {
+    TUD_HID_REPORT_DESC_KEYBOARD()
+};
+
+uint8_t const *tud_hid_descriptor_report_cb(uint8_t instance) {
+    (void)instance;
+    return desc_hid_report;
+}
 
 /* Raspberry Pi USB reset interface: a bare vendor interface (no endpoints)
  * that picotool uses to reboot the device into BOOTSEL. Handled by the SDK's
@@ -89,7 +104,8 @@ enum {
     RESET_INTERFACE_SUBCLASS, RESET_INTERFACE_PROTOCOL, _stridx
 
 #define CONFIG_TOTAL_LEN  (TUD_CONFIG_DESC_LEN + TUD_AUDIO_MIC_ONE_CH_DESC_LEN + \
-                           TUD_CDC_DESC_LEN + TUD_MIDI_DESC_LEN + RESET_ITF_DESC_LEN)
+                           TUD_CDC_DESC_LEN + TUD_MIDI_DESC_LEN + TUD_HID_DESC_LEN + \
+                           RESET_ITF_DESC_LEN)
 
 static uint8_t const desc_configuration[] = {
     /* Config number, interface count, string index, total length, attribute, power in mA */
@@ -106,6 +122,10 @@ static uint8_t const desc_configuration[] = {
 
     /* MIDI: interface, string index, EP out, EP in, size */
     TUD_MIDI_DESCRIPTOR(ITF_NUM_MIDI, 6, EPNUM_MIDI_OUT, EPNUM_MIDI_IN, 64),
+
+    /* HID keyboard: interface, string index, boot protocol, report length, EP in, size, 1 ms polling */
+    TUD_HID_DESCRIPTOR(ITF_NUM_HID, 8, HID_ITF_PROTOCOL_KEYBOARD, sizeof(desc_hid_report),
+                       EPNUM_HID_IN, CFG_TUD_HID_EP_BUFSIZE, 1),
 
     /* Reset (picotool): interface, string index */
     RESET_ITF_DESCRIPTOR(ITF_NUM_RESET, 7),
@@ -128,6 +148,7 @@ enum {
     STRID_CDC,
     STRID_MIDI,
     STRID_RESET,
+    STRID_HID,
 };
 
 static char const *const string_desc_arr[] = {
@@ -139,6 +160,7 @@ static char const *const string_desc_arr[] = {
     "K6TTA Keyer WinKeyer",        /* 5: CDC serial */
     "K6TTA Keyer MIDI",            /* 6: MIDI */
     "K6TTA Keyer Reset",           /* 7: picotool reset interface */
+    "K6TTA Keyer VBand",           /* 8: HID keyboard */
 };
 
 static uint16_t desc_str[32 + 1];

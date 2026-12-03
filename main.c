@@ -102,8 +102,10 @@ int main(void) {
                 sys_config.autospace = delta > 0 ? 1 : 0;
             } else if (menu_item == 7) {
                 sys_config.first_extension = (uint8_t)clampi((int)sys_config.first_extension + delta, 0, 25);
-            } else {
+            } else if (menu_item == 8) {
                 sys_config.show_text = delta > 0 ? 1 : 0;
+            } else {
+                sys_config.vband = (uint8_t)clampi((int)sys_config.vband + delta, VBAND_OFF, VBAND_PADDLE);
             }
         }
 
