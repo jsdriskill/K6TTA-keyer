@@ -85,6 +85,8 @@ The keyer does its own iambic/ultimatic/bug timing, so it reports keyed elements
 
 Only the Ctrl modifier is sent, so nothing is ever typed, but the keystrokes go to whichever window has focus: keep the VBand tab focused, and turn VBAND off when you are done, since a Ctrl held by the paddle changes what other programs do with mouse clicks and keys. The rig output and sidetone keep working in both modes, so unplug the rig (or put it in a mode that doesn't transmit) if you practise on VBand with it connected.
 
+If both paddles send dits in PADDLE mode on Linux, a key remapper (such as `keyd`) has grabbed the keyer and is turning Right Ctrl into Left Ctrl. Exclude the keyer from it; for keyd, add `-cafe:4019` under `[ids]` in `/etc/keyd/default.conf` and run `sudo keyd reload`.
+
 ### Keyer behaviour (K3NG-compatible)
 
 Paddle element generation follows the [K3NG keyer](https://github.com/k3ng/k3ng_cw_keyer): one memory per paddle; while an element and its gap are timed only the *opposite* paddle is sampled, and both paddles are sampled by level when they end. The next element is the remembered opposite one, else a repeat. Iambic A drops the memory when a squeeze is gone by the end of the element. Ultimatic mode uses K3NG's last-touch closure logic. Weighting changes key-down time without changing the spacing (dit + gap = 2 units, dah + gap = 4 units at a 3:1 ratio, as in K3NG), and autospace adds 2 units so the character gap is 3. Differences: paddle contacts are debounced (2 ms), and bug mode only keys down for a dah that is still held. The behaviour is checked against a literal port of K3NG's logic on random paddle input (all four modes) and against its timing formulas.
