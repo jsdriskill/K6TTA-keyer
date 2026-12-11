@@ -114,8 +114,8 @@ spare = 26.6 - (gap_front + wall) - 14
 checks.append(("shaft left over behind a 14 mm deep knob", spare, spare >= 1))
 ez = fbz(115); kr = 25.5 / 2
 checks.append(("knob top below front top-edge rounding start", (H_front - R) - (ez + kr), (ez + kr) <= H_front - R))
-dz = math.sqrt(kr**2 - (fbx(161) - fbx(153))**2)
-checks.append(("knob edge above button 3 label top", (ez - dz) - (fbz(139) + 10.5 + 2.5), (ez - dz) - (fbz(139) + 10.5 + 2.5) > 0.5))
+lbl_top = fbz(139) - 10.5 + 2
+checks.append(("button number top below the button hole (mm)", (fbz(139) - 6.5) - lbl_top, (fbz(139) - 6.5) - lbl_top >= 1.5))
 checks.append(("front board bottom above floor (mm)", fb_bot - floor_t, fb_bot - floor_t > 1.5))
 
 print("dims: outer W %.1f-%.1f  D %.1f  H front %.1f rear %.1f  lip to %.2f  top tilt %.1f deg" %
@@ -146,9 +146,9 @@ for k, (el, az, title) in enumerate([(18, -55, "front-left"), (22, 125, "rear-ri
     if k == 0:
         for bx in (115, 138, 161):
             circ(fbx(bx), fbz(139), 13.0)
-            ax.text(fbx(bx), -0.1, fbz(139) + 10.5, str((bx - 115) // 23 + 1), ha="center", fontsize=8)
-        ax.text(fbx(115), -0.1, fbz(139) - 10.5, "<-", ha="center", fontsize=8)
-        ax.text(fbx(161), -0.1, fbz(139) - 10.5, "->", ha="center", fontsize=8)
+            ax.text(fbx(bx), -0.1, fbz(139) - 10.5, str((bx - 115) // 23 + 1), ha="center", fontsize=7)
+        ax.text(fbx(115) - 6.5, -0.1, fbz(139) - 10.5, "<-", ha="center", fontsize=7)
+        ax.text(fbx(161) + 6.5, -0.1, fbz(139) - 10.5, "->", ha="center", fontsize=7)
         circ(fbx(153), fbz(115), 7.4)
         ox, oz = fbx(119.65), fbz(113.7)
         ax.plot([ox - 11.5, ox + 11.5, ox + 11.5, ox - 11.5, ox - 11.5], [-0.05] * 5, [oz - 7, oz - 7, oz + 7, oz + 7, oz - 7], c="k")

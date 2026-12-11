@@ -63,6 +63,8 @@ oled_pocket= 1.0;       // recess in the panel's inner face over the OLED module
 enc_hole   = 7.4;       // EC11 M7 bushing
 btn_hole   = 13.0;      // for the round caps on 12x12x7.3 switches; caps not measured yet, so on the large side
 label_d    = 0.6;       // deboss depth of labels
+lbl_size   = 4;         // button number height
+lbl_dz     = 10.5;      // button number centre below the button centre
 font       = "Liberation Sans:style=Bold";
 
 /* [Speaker] */
@@ -142,9 +144,9 @@ wheel_x    = mbx(100) - wheel_out;            // X of the wheel's outer edge
 module label_front(t, x, z, s = 5)
     translate([x, label_d, z]) rotate([90, 0, 0])
         linear_extrude(label_d + 1) text(t, size = s, font = font, halign = "center", valign = "center");
-module arrow_front(x, z, dir) // dir = -1 left, +1 right
+module arrow_front(x, z, dir, k = 1) // dir = -1 left, +1 right; k scales it
     translate([x, label_d, z]) rotate([90, 0, 0]) linear_extrude(label_d + 1)
-        scale([dir, 1]) polygon([[4.5, 0], [0.5, 3], [0.5, 1.1], [-4.5, 1.1], [-4.5, -1.1], [0.5, -1.1], [0.5, -3]]);
+        scale([dir * k, k]) polygon([[4.5, 0], [0.5, 3], [0.5, 1.1], [-4.5, 1.1], [-4.5, -1.1], [0.5, -1.1], [0.5, -3]]);
 module label_side(t, side, y, z, s = 4) {   // side -1 = left, +1 = right
     xo = side * W_rear / 2;
     translate([xo - side * label_d, y, z]) rotate([90, 0, side > 0 ? 90 : -90])
@@ -210,10 +212,11 @@ module base() {
         }
         translate([fbx(encoder[0]), -1, fbz(encoder[1])]) rotate([-90, 0, 0]) cylinder(d = enc_hole, h = wall + 2);
         for (b = buttons) translate([fbx(b[0]), -1, fbz(b[1])]) rotate([-90, 0, 0]) cylinder(d = btn_hole, h = wall + 2);
-        // front labels: numbers above the buttons, arrows below 1 and 3
-        for (i = [0 : 2]) label_front(str(i + 1), fbx(buttons[i][0]), fbz(buttons[i][1]) + 10.5);
-        arrow_front(fbx(buttons[0][0]), fbz(buttons[0][1]) - 10.5, -1);
-        arrow_front(fbx(buttons[2][0]), fbz(buttons[2][1]) - 10.5, 1);
+        // front labels below the buttons (the space above button 3 is under the knob):
+        // the number, with an arrow beside 1 and 3
+        for (i = [0 : 2]) label_front(str(i + 1), fbx(buttons[i][0]), fbz(buttons[i][1]) - lbl_dz, lbl_size);
+        translate([fbx(buttons[0][0]) - 6.5, 0, fbz(buttons[0][1]) - lbl_dz]) arrow_front(0, 0, -1, 0.7);
+        translate([fbx(buttons[2][0]) + 6.5, 0, fbz(buttons[2][1]) - lbl_dz]) arrow_front(0, 0, 1, 0.7);
         // rear: rig jack and USB-C
         translate([j_rear[0], D - wall - 1, j_rear[1]]) rotate([-90, 0, 0]) cylinder(d = 11, h = wall + 2);
         translate([usb[0], D - wall / 2, usb[1]]) rounded_slot(13, 7.5, 2.5, wall + 2);
