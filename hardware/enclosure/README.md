@@ -22,7 +22,7 @@ openscad -o cover.stl -D 'part="cover"' k6tta-enclosure.scad
 Open the file in OpenSCAD with `part = "assembly"` (the default) to see both halves with the boards ghosted in.
 The labels use Liberation Sans Bold (`ttf-liberation`); OpenSCAD substitutes another font if it isn't installed.
 
-`section-x0.png` is a cross-section through the middle from the fit check (boards in green, speaker ring in red).
+`section-x0.png` is a cross-section through the middle from `fit_check.py` (boards in green, speaker ring in red).
 
 ## Hardware
 
@@ -32,18 +32,24 @@ The labels use Liberation Sans Bold (`ttf-liberation`); OpenSCAD substitutes ano
 * 4 x 10 x 3 mm neodymium disc magnets, glued into the pockets under the floor (`mag_d`, `mag_h`).
 * Speaker: 36 mm round, about 5 mm thick at the rim, snapped into the ring under the grille (`spk_d`, `spk_h`).
 
-## Assumptions to check
+## Measurements
 
-| Parameter | Value | Why it matters |
+Measured on the populated boards (December 2026) unless marked otherwise. `fit_check.py` mirrors the model's
+geometry and checks the fits below (`python3 fit_check.py preview.png`); keep its numbers in step with the .scad.
+
+| Parameter | Value | Notes |
 |---|---|---|
-| OLED mounting | soldered directly to J2 (no socket) | `gap_front` = 6.5 mm sets the front board 6.5 mm behind the panel so the encoder bushing passes through the panel and the button caps stick out. A socket would raise the OLED about 8.5 mm. |
-| `sock_row_z` | 1.27 mm | Height of the right-angle socket's lower row above the main board; sets the front board's height. Measure your socket. |
-| `jack_z` | 2.6 mm | 3.5 mm jack centre above the main board (side and rear holes are 11 mm so the plug body enters the wall). |
-| `wheel_z` | 2.5 mm | Thumbwheel height for the scallop on the left side. |
-| `usb_z` | 13.6 mm | USB-C height with the RP2040-Zero on 8.5 mm sockets. |
-| `oled_win`, `oled_dz` | 23 x 12 mm, 12 mm below the module top | Display window; compare with your module's glass. |
-| `btn_hole` | 12.6 mm | For about 12 mm round caps on the B3F-4055 buttons. |
-| Encoder | EC11 with an M7 bushing, ~20 mm shaft | The bushing passes through a 7.4 mm hole; the nut can clamp the panel. |
+| `gap_front` | 6.4 mm | Front board face to the panel's inner face. Set by the encoder's bushing shoulder (6.38 mm), so the panel rests on it and the nut clamps. |
+| `oled_glass`, `oled_pocket` | 7.0 mm, 1.0 mm | The OLED (soldered directly to J2, no socket) stands 7 mm out, past the panel's inner face, so the panel has a 1 mm pocket over the module (1.5 mm of wall left there). |
+| `oled_win`, `oled_dz` | 23 x 14 mm, 12.7 mm | Lit area about 22 x 13 mm, centred 12.7 mm below the module's top edge. |
+| Encoder | EC11, M7 x 7 mm bushing, shaft 26.6 mm from the board | Leaves 4.5 mm of thread for the nut and 3.7 mm of shaft spare behind a 14 mm deep knob (25.5 mm diameter). |
+| `btn_hole` | 13.0 mm | **Not measured yet**: set it from the caps once they arrive (cap diameter plus about 0.4 mm). |
+| `hdr_spacer`, `fb_drop` | 2.3 mm, 1.5 mm | Front board back face to the main board's front edge; front board's bottom edge below the main board's bottom face. |
+| `jack_z` | 3.4 mm | Jack centre above the main board's top face. Noses (5.9 mm) stick out 2.5 mm past the board edge; side and rear holes are 11 mm so the plug body enters the wall. |
+| `usb_z` | 13.1 mm | USB-C centre above the main board's top face; the connector sticks out 1.5 mm past the rear edge, 3.7 mm inside the rear surface. |
+| `wheel_z`, `wheel_out` | 1.5 mm, 2.0 mm | Thumbwheel (14 mm, 1 mm thick) mid-plane above the board's top face, and how far it sticks out past the left edge. |
+| `spk_h` | 4 mm | Speaker rim thickness (36 mm speaker). |
+| Magnets, screws | 10 x 3 mm, M3 x 8 mm | **Not measured yet**: check `mag_d`/`mag_h` and `pilot_d` when they arrive. |
 
 Board positions come straight from the routed KiCad files (front board holes, buttons at x 115/138/161, encoder shaft at
 153,115; main board holes, jacks, thumbwheel and USB-C).

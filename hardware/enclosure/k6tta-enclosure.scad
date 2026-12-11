@@ -43,26 +43,31 @@ mag_h      = 3.2;
 mag_pos    = [[-22, 7], [22, 7], [-20, 66], [20, 66]];
 
 /* [Board stack] (from the KiCad files) */
-gap_front  = 6.5;       // front board face to front panel inner face (OLED soldered directly)
+gap_front  = 6.4;       // front board face to front panel inner face = encoder bushing shoulder height (measured 6.38),
+                        // so the panel sits on the bushing shoulder and the nut clamps it
 pcb_t      = 1.6;
-hdr_spacer = 2.5;       // plastic spacer of the 2x8 male header
+hdr_spacer = 2.3;       // gap from the front board's back face to the main board's front edge (measured)
 standoff   = 5;         // main board standoff height above the floor
-sock_row_z = 1.27;      // lower row of the right-angle socket above the main board (MEASURE)
-jack_z     = 2.6;       // 3.5 mm jack centre above the main board
-wheel_z    = 2.5;       // thumbwheel mid-plane above the main board
-usb_z      = 13.6;      // USB-C centre above the main board (8.5 socket + 2.5 spacer + 1 PCB + 1.6)
+fb_drop    = 1.5;       // front board bottom edge below the main board's bottom face (measured)
+jack_z     = 3.4;       // 3.5 mm jack centre above the main board's top face (measured 5.0 from the bottom)
+wheel_z    = 1.5;       // thumbwheel mid-plane above the main board's top face (top of wheel 3.6 from the bottom, 1 mm thick)
+wheel_out  = 2.0;       // how far the thumbwheel sticks out past the board's left edge (measured)
+usb_z      = 13.1;      // USB-C centre above the main board's top face (measured 14.7 from the bottom)
 
 /* [Front panel] */
-oled_win   = [23, 12];  // visible window (active area of a 0.96" SSD1306 + margin)
-oled_dz    = 12.0;      // window centre below the top edge of the OLED module
+oled_win   = [23, 14];  // window: the lit area (measured about 22 x 13) plus a small margin
+oled_dz    = 12.7;      // lit area centre below the top edge of the OLED module (measured)
+oled_h     = 27.8;      // OLED module height (0.96" SSD1306 board)
+oled_glass = 7.0;       // board face to the front of the OLED glass (soldered directly, measured)
+oled_pocket= 1.0;       // recess in the panel's inner face over the OLED module, so the glass and its pins clear
 enc_hole   = 7.4;       // EC11 M7 bushing
-btn_hole   = 12.6;      // for ~12 mm round button caps
+btn_hole   = 13.0;      // for the round caps on 12x12x7.3 switches; caps not measured yet, so on the large side
 label_d    = 0.6;       // deboss depth of labels
 font       = "Liberation Sans:style=Bold";
 
 /* [Speaker] */
 spk_d      = 36;        // speaker diameter
-spk_h      = 5;         // speaker thickness at the rim (ring height = spk_h + 1.2)
+spk_h      = 4;         // speaker thickness at the rim (ring height = spk_h + 1.2), measured
 spk_y      = 44;        // speaker centre (Y) on the sloped top
 grille_r   = 14;        // radius of the hole pattern
 grille_hole= 2.2;
@@ -79,8 +84,11 @@ fb_back  = fb_front + pcb_t;
 mb_front = fb_back + hdr_spacer;              // Y of the main board's front edge
 mb_bot   = floor_t + standoff;
 mb_top   = mb_bot + pcb_t;
-fb_bot   = mb_top + sock_row_z - 4.0;         // header lower row is 4 mm above the front board's bottom edge
+fb_bot   = mb_bot - fb_drop;
 fb_top   = fb_bot + 54;
+
+assert(oled_glass + 0.3 <= gap_front + oled_pocket, "OLED glass would touch the front panel: deepen oled_pocket");
+assert(oled_pocket <= wall - 1.2, "OLED pocket leaves the front panel too thin");
 
 // board coordinates -> enclosure coordinates
 function fbx(x) = x - 138;                    // front board: KiCad x
@@ -127,7 +135,8 @@ j_left     = [mby(133), mb_top + jack_z];      // J3 PHONES (Y, Z), left side
 j_right    = [mby(140), mb_top + jack_z];      // J1 KEY, right side
 j_rear     = [mbx(157), mb_top + jack_z];      // J2 RIG (X, Z), rear
 usb        = [mbx(128), mb_top + usb_z];       // RP2040-Zero USB-C (X, Z), rear
-wheel      = [mby(148), mb_top + wheel_z];     // RV1 (Y, Z), left side; edge at X = -34.5
+wheel      = [mby(148), mb_top + wheel_z];     // RV1 (Y, Z), left side
+wheel_x    = mbx(100) - wheel_out;            // X of the wheel's outer edge
 
 // ---------------------------------------------------------------- helpers
 module label_front(t, x, z, s = 5)
@@ -192,6 +201,13 @@ module base() {
             translate([0, 0.01, 0]) rounded_slot(oled_win[0] + 2.4, oled_win[1] + 2.4, 1.5, 0.02);
             translate([0, 1.2, 0])  rounded_slot(oled_win[0], oled_win[1], 1, 0.02);
         }
+        // pocket over the OLED module: its glass (and the soldered pins at its top edge) stand
+        // further out than the encoder shoulder that sets gap_front
+        difference() {
+            translate([fbx(oled_mod[0]) - 1, wall - oled_pocket, fbz(oled_mod[2] + oled_h) - 1])
+                cube([oled_mod[1] - oled_mod[0] + 2, oled_pocket + 0.01, oled_h + 2]);
+            for (h = fb_holes) translate([fbx(h[0]), wall - 2, fbz(h[1])]) rotate([-90, 0, 0]) cylinder(d = 5.8, h = 3);
+        }
         translate([fbx(encoder[0]), -1, fbz(encoder[1])]) rotate([-90, 0, 0]) cylinder(d = enc_hole, h = wall + 2);
         for (b = buttons) translate([fbx(b[0]), -1, fbz(b[1])]) rotate([-90, 0, 0]) cylinder(d = btn_hole, h = wall + 2);
         // front labels: numbers above the buttons, arrows below 1 and 3
@@ -244,7 +260,7 @@ module cover() {
         translate([-W_front / 2 - 1, j_left[0], j_left[1]])  rotate([0, 90, 0]) cylinder(d = 11, h = 10);
         translate([W_front / 2 - 9, j_right[0], j_right[1]]) rotate([0, 90, 0]) cylinder(d = 11, h = 10);
         // thumbwheel scallop on the left side
-        translate([-34.6 - 10, wheel[0], wheel[1] - 4.5]) cylinder(r = 10, h = 9, $fn = 96);
+        translate([wheel_x - 0.4 - 10, wheel[0], wheel[1] - 4.5]) cylinder(r = 10, h = 9, $fn = 96);
         label_side("PHONES", -1, j_left[0], j_left[1] + 9);
         label_side("VOL",    -1, wheel[0], wheel[1] + 9);
         label_side("KEY",     1, j_right[0], j_right[1] + 9);
