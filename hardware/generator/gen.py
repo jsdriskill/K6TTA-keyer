@@ -272,7 +272,7 @@ def schematic(board, parts, sym_uuid, title):
         "k6tta-front": ["J1 is a straight 2x8 header soldered on the BACK of this board; it plugs into J5 on the main board.",
                         "Front J1 pin 2i+2 (upper row) mates with main J5 pin 2i+1; pin 2i+1 (lower row) mates with main pin 2i+2.",
                         "OLED module pin order: GND VCC SCL SDA (check your module)."],
-    }[board]
+    }.get(board) or EXTRA_NOTES.get(board, [])
     ny = 285
     for t in reversed(notes):
         items.append(["text", Str(t), ["at", 20, ny, 0], ["effects", ["font", ["size", 1.5, 1.5]], ["justify", "left", "bottom"]],
@@ -287,11 +287,15 @@ def schematic(board, parts, sym_uuid, title):
 
 
 # ---------------------------------------------------------------- PCB
+EXTRA_NOTES = {}      # schematic notes for boards defined outside this file
+CUSTOM_FP = {}        # extra K6TTA footprints: name -> function returning the .kicad_mod text
+
+
 def load_fp(fpid):
     lib, name = fpid.split(":")
     if lib == "K6TTA":
-        text = {"RP2040-Zero_Socketed": customlib.rp2040_zero_footprint,
-                "Alps_RK10J_Thumbwheel_5pin": customlib.rk10j_footprint}[name]()
+        text = dict({"RP2040-Zero_Socketed": customlib.rp2040_zero_footprint,
+                     "Alps_RK10J_Thumbwheel_5pin": customlib.rk10j_footprint}, **CUSTOM_FP)[name]()
     else:
         text = open(os.path.join(KLIB, "footprints", lib + ".pretty", name + ".kicad_mod")).read()
     return parse(text)
