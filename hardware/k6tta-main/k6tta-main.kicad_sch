@@ -5958,10 +5958,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
+		(in_pos_files no)
+		(dnp yes)
 		(uuid "bb528cd7-a2cf-482d-9228-f87a919da17a")
 		(property "Reference" "R4"
 			(at 160.02 85.17 0)
@@ -5973,7 +5973,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "DNP"
 			(at 160.02 102.79 0)
 			(show_name no)
 			(do_not_autoplace no)

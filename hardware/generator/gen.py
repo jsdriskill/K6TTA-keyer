@@ -74,7 +74,7 @@ main_parts = [
       {"1": "LED_A", "2": GND, "3": None, "4": "RIG_COM", "5": "RIG_KEY", "6": "OPTO_B"},
       mfr="4N35 DIP-6 (socket optional)", assembly="hand"),
     R("R3", "120", (140.5, 113.5, 0), "TX_KEY", "LED_A"),
-    R("R4", "10k", (149.7, 106.5, 90), "OPTO_B", "RIG_COM"),
+    R("R4", "DNP", (149.7, 106.5, 90), "OPTO_B", "RIG_COM"),  # not fitted: 4N35 base left open (10k stopped it turning on)
     P("J2", "Connector:AudioJack3_SwitchTR", "RIG", JACK, (157, 104.5, 180),
       {"T": "RIG_KEY", "S": "RIG_COM", "R": None, "RN": None, "TN": None}, mfr="Same Sky SJ1-3525N",
       assembly="hand"),

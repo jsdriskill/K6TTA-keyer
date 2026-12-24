@@ -2598,7 +2598,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "DNP"
 			(at 0 1.65 90)
 			(layer "F.Fab")
 			(uuid "2f99c8aa-6c66-4e0c-b89e-07dee4679d91")
@@ -2653,7 +2653,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd)
+		(attr smd exclude_from_pos_files exclude_from_bom dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.227064 0.735)
