@@ -105,8 +105,8 @@ def front_panel():
     for i, (bx, by, d) in enumerate(f["buttons"]):
         items.append(circle(bx, by, d))
         items.append(text(str(i + 1), bx, by - 5.3, 2.2, bold=True))
-    items.append(arrow(f["buttons"][0][0] - 4.0, f["buttons"][0][1] - 5.3, -1))
-    items.append(arrow(f["buttons"][2][0] + 4.0, f["buttons"][2][1] - 5.3, 1))
+    items.append(arrow(f["buttons"][0][0], f["buttons"][0][1] + 4.4, -1))   # above buttons 1 and 3
+    items.append(arrow(f["buttons"][2][0], f["buttons"][2][1] + 4.4, 1))
     ex, ey, ed = f["encoder"]
     items.append(circle(ex, ey, ed))
     items.append(text("K6TTA", 21.0, -12.5, 3.2, bold=True))
