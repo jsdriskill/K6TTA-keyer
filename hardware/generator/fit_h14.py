@@ -130,6 +130,9 @@ spk = 0.3 + 3.4 + 1.0 + 36.0 + 1.5        # speaker lying flat on the floor, beh
 chk("shortest extrusion, electronics only", L_min, True)
 chk("shortest extrusion with the 36 mm speaker flat on the floor", max(L_min, spk), True)
 chk("this build's extrusion length", G.L, G.L >= max(L_min, spk))
+tilt = math.degrees(math.atan2(PNL.LIP, G.L + 1.6))
+chk("tilt on a flat surface with the %g mm lip (deg)" % PNL.LIP, tilt, True, "deg")
+chk("lip edge below the lower screws (lever)", G.BOX_H / 2 + PNL.LIP - G.SCREW_DY / 2, True)
 
 # ---- report
 w = max(len(c[0]) for c in checks)
@@ -140,21 +143,23 @@ for n, v, ok, u in checks:
 print("ALL OK" if not bad else "%d to check" % bad)
 
 # ---- views
-def panel_ax(ax, title):
-    ax.add_patch(FancyBboxPatch((-G.BOX_W / 2, -G.BOX_H / 2), G.BOX_W, G.BOX_H, boxstyle="round,pad=0,rounding_size=3",
+def panel_ax(ax, title, lip=0.0):
+    ax.add_patch(FancyBboxPatch((-G.BOX_W / 2, -G.BOX_H / 2 - lip), G.BOX_W, G.BOX_H + lip, boxstyle="round,pad=0,rounding_size=3",
                                 fc="#161616", ec="k"))
+    if lip:
+        ax.axhline(-G.BOX_H / 2, xmin=0.02, xmax=0.98, c="#888", lw=0.6, ls=":")
     ax.add_patch(Rectangle((-IN_X, -IN_Y), 2 * IN_X, 2 * IN_Y, fill=False, ec="#777", ls=":", lw=0.8))
     for sx, sy in SCREWS:
         ax.add_patch(Circle((sx, sy), PNL.SCREW_D / 2, fc="w", ec="#999"))
     ax.axhline(G.F_Y, xmin=0.05, xmax=0.95, c="#2a2", lw=0.8, ls="--")
     ax.axhline(G.F_Y + 1.6, xmin=0.05, xmax=0.95, c="#2a2", lw=0.8, ls="--")
-    ax.set_xlim(-52, 52); ax.set_ylim(-23, 23); ax.set_aspect("equal"); ax.set_title(title, fontsize=9.5)
+    ax.set_xlim(-52, 52); ax.set_ylim(-29, 23); ax.set_aspect("equal"); ax.set_title(title, fontsize=9.5)
     ax.tick_params(labelsize=7)
 
 
 fig, axs = plt.subplots(2, 1, figsize=(7.4, 7.8))
 ax = axs[0]
-panel_ax(ax, "Front panel (outside view) with the parts behind it; green dashes = board in the upper slot")
+panel_ax(ax, "Front panel (outside view, %g mm lip) with the parts behind it; green dashes = board" % PNL.LIP, PNL.LIP)
 x, y, w, h = F["oled_window"]
 ax.add_patch(Rectangle((G.FX_OLED - 13.65, mod_bot), 27.3, 27.8, fill=False, ec="#88c", ls="--", lw=0.8))
 ax.add_patch(Rectangle((x - w / 2, y - h / 2), w, h, fc="#0b2a4a", ec="#9cf"))
@@ -186,7 +191,7 @@ fig.savefig(OUT + "/h14-panels-fit.png", dpi=130)
 fig, ax = plt.subplots(figsize=(8, 3.6))
 ax.add_patch(Rectangle((G.Y_FI - 1.6, -G.BOX_H / 2), G.L + 3.2, G.BOX_H, fill=False, ec="k"))
 ax.add_patch(Rectangle((G.Y_FI, -IN_Y), G.L, 2 * IN_Y, fc="#f4f4f4", ec="#999"))
-ax.add_patch(Rectangle((G.Y_FI - 1.6, -G.BOX_H / 2), 1.6, G.BOX_H, fc="#222"))
+ax.add_patch(Rectangle((G.Y_FI - 1.6, -G.BOX_H / 2 - PNL.LIP), 1.6, G.BOX_H + PNL.LIP, fc="#222"))
 ax.add_patch(Rectangle((G.Y_RI, -G.BOX_H / 2), 1.6, G.BOX_H, fc="#222"))
 ax.add_patch(Rectangle((G.Y0, G.F_Y), G.Y_BE - G.Y0, 1.6, fc="g"))
 for ref, bb in fps:
@@ -196,7 +201,7 @@ for ref, bb in fps:
 ax.add_patch(Rectangle((G.Y_FI + 0.3, mod_bot), 3.4, 27.8, fc="#9bd", ec="#468", lw=0.5))
 ax.add_patch(Rectangle((G.Y_FI + 5, -IN_Y), 36, 4, fc="#fc6", ec="#a80", lw=0.5))
 ax.text(G.Y_FI + 23, -IN_Y + 1.2, "speaker 36 x 4 (on the floor)", fontsize=6, ha="center")
-ax.set_aspect("equal"); ax.set_xlim(G.Y_FI - 5, G.Y_RI + 25); ax.set_ylim(-23, 23)
+ax.set_aspect("equal"); ax.set_xlim(G.Y_FI - 5, G.Y_RI + 25); ax.set_ylim(-29, 23)
 ax.set_title("Side section (front at left): board in the upper slot, parts hanging below; L = %g mm" % G.L, fontsize=9)
 ax.set_xlabel("board Y (mm)"); ax.tick_params(labelsize=7)
 fig.tight_layout()

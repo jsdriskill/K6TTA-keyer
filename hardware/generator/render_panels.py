@@ -38,5 +38,5 @@ for ax, f in zip(axs, files):
             ax.add_patch(PathPatch(Affine2D().translate(-(bb.x0 + bb.x1) / 2, -(bb.y0 + bb.y1) / 2).translate(float(at[1]), -float(at[2])).transform_path(tp), fc="#444", ec="none"))
     title = find1(find1(t, "title_block"), "title")[1]
     ax.set_title(str(title) + " (as fabricated, outside view)", fontsize=9)
-    ax.set_aspect("equal"); ax.set_xlim(98, 202); ax.set_ylim(-143, -97); ax.axis("off")
+    ax.set_aspect("equal"); ax.set_xlim(98, 202); ax.set_ylim(-149, -97); ax.axis("off")
 fig.tight_layout(); fig.savefig(out, dpi=130)

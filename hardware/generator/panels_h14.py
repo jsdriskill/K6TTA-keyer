@@ -12,6 +12,7 @@ from sexpr import dump
 
 CX, CY = 150.0, 120.0          # page position of the panel centre
 R_CORNER = 3.0                 # outline corner radius (the extrusion's outer corners)
+LIP = 6.0                      # front panel extends this far below the case: catches a shelf/rig edge, tilts the keyer ~4 deg
 SCREW_D = 3.3                  # M3 clearance
 
 
@@ -99,7 +100,7 @@ def rear_features():
 
 def front_panel():
     f = front_features()
-    items = rounded_rect(0, 0, G.BOX_W, G.BOX_H, R_CORNER) + screws()
+    items = rounded_rect(0, -LIP / 2, G.BOX_W, G.BOX_H + LIP, R_CORNER) + screws()
     x, y, w, h = f["oled_window"]
     items += rounded_rect(x, y, w, h, 1.0)
     for i, (bx, by, d) in enumerate(f["buttons"]):

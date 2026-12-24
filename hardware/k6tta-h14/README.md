@@ -42,7 +42,10 @@ H14_LEN=90 python3 fit_h14.py ../previews
 * **Speaker:** a 36 mm speaker lies on the case floor, behind the OLED, and plugs into J4. In a 90 mm case
   the middle of the case is empty below the board (31 mm high); even under the RP2040-Zero there is 16 mm.
 
-Front panel, left to right: OLED window, buttons 1-2-3 (with the arrows under 1 and 3), encoder (20 mm knob).
+Front panel, left to right: OLED window, buttons 1-2-3 (arrows above 1 and 3, numbers below), encoder (20 mm knob).
+The front panel runs 6 mm below the case (`LIP` in `panels_h14.py`). The lip hooks over the edge of whatever the
+keyer sits on, and on a flat desk it tilts the keyer back about 3.75 degrees, resting on the case's rear edge.
+Put rubber feet or felt along that rear edge. Standard 1.6 mm is stiff enough for a 6 mm lip.
 Rear panel seen from behind, left to right: VOL, PHONES, USB, RIG, KEY, and the grille below.
 
 ## Shortest case
