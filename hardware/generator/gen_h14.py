@@ -31,7 +31,7 @@ SLOT_STRIP = (BOARD_W - SIDE_IN) / 2   # width of each edge strip that is inside
 PANEL_GAP = 0.3               # board end to end-panel inner face
 if __name__ == "__main__" and len(sys.argv) > 2:
     os.environ["H14_LEN"] = sys.argv[2]
-L = float(os.environ.get("H14_LEN", "90"))   # extrusion length
+L = float(os.environ.get("H14_LEN", "45"))   # extrusion length
 
 XC, Y0 = 143.3, 100.0      # board centre line (parts are placed in absolute X around it)
 X0 = XC - BOARD_W / 2

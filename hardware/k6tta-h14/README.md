@@ -20,9 +20,9 @@ Regenerate (for example, for another case length) **before routing**:
 
 ```
 cd hardware/generator
-python3 gen_h14.py .. 90        # board for a 90 mm case
-H14_LEN=90 python3 panels_h14.py ..
-H14_LEN=90 python3 fit_h14.py ../previews
+python3 gen_h14.py .. 45        # board for a 45 mm case
+H14_LEN=45 python3 panels_h14.py ..
+H14_LEN=45 python3 fit_h14.py ../previews
 ```
 
 ## How it goes together
@@ -43,12 +43,12 @@ H14_LEN=90 python3 fit_h14.py ../previews
   * The RP2040-Zero, whose USB-C sits 0.5 mm inside the panel's outer face.
   * The RK09K volume pot; its knurled shaft comes 11.6 mm out of the panel.
   * A speaker grille of 1.8 mm holes in the lower half.
-* **Speaker:** a 36 mm speaker lies on the case floor, behind the OLED, and plugs into J4. In a 90 mm case
-  the middle of the case is empty below the board (30 mm high); even under the RP2040-Zero there is 15 mm.
+* **Speaker:** a 36 mm speaker lies on the case floor and plugs into J4. In the 45 mm case it sits under
+  everything, about 11 mm below the lowest hanging part (the RP2040-Zero has 15 mm below it).
 
 Front panel, left to right: OLED window, buttons 1-2-3 (arrows above 1 and 3, numbers below), encoder (20 mm knob).
 The front panel runs 6 mm below the case (`LIP` in `panels_h14.py`). The lip hooks over the edge of whatever the
-keyer sits on, and on a flat desk it tilts the keyer back about 3.75 degrees, resting on the case's rear edge.
+keyer sits on, and on a flat desk it tilts the keyer back about 7.3 degrees (45 mm case), resting on the case's rear edge.
 Put rubber feet or felt along that rear edge. Standard 1.6 mm is stiff enough for a 6 mm lip.
 Rear panel seen from behind, left to right: VOL, PHONES, USB, RIG, KEY, and the grille below.
 
@@ -58,7 +58,7 @@ Rear panel seen from behind, left to right: VOL, PHONES, USB, RIG, KEY, and the 
 |---|---|
 | Electronics only (front parts about 10 mm deep, rear group about 25 mm deep) | 36 mm |
 | With the 36 mm speaker lying flat on the floor | 42 mm |
-| This build | 90 mm; the board is 89.4 mm long |
+| This build | 45 mm; the board is 44.4 mm long |
 
 ## Assembly notes
 
@@ -88,7 +88,7 @@ Rear panel seen from behind, left to right: VOL, PHONES, USB, RIG, KEY, and the 
 3. **Footprints:** the EC11B footprint is drawn from the Alps catalogue (drawing No. 2). The SJ1-3525N is
    the KiCad one from the v0.1 board. The PTS645 and RK09K are KiCad library footprints. Check them against
    real parts (a 1:1 print is enough).
-4. **Box length:** decide the case length before routing, then regenerate if it isn't 90 mm.
+4. **Box length:** this build is for a 45 mm case. Regenerate before routing if that changes.
 
 ## Parts (beyond the JLCPCB-assembled 0805 parts, Q1 and D1)
 
