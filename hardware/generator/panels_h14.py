@@ -1,4 +1,4 @@
-"""Front and rear PCB end panels for the K6TTA keyer in the Yongucase YG-H14 (97 x 40) extrusion.
+"""Front and rear PCB end panels for the K6TTA keyer in the 97 x 40 extrusion (Pumay PB012 / YG-H14).
 
 Geometry comes from gen_h14 (the same numbers that place the parts), so the holes follow the board.
 Each panel is a 1.6 mm board: outline, holes and cut-outs on Edge.Cuts, white lettering on F.SilkS (the outside).
@@ -11,7 +11,7 @@ from gen import U, Str
 from sexpr import dump
 
 CX, CY = 150.0, 120.0          # page position of the panel centre
-R_CORNER = 3.0                 # outline corner radius (the extrusion's outer corners)
+R_CORNER = 2.5                 # outline corner radius (the extrusion's outer corners, R2.5 on the drawing)
 LIP = 6.0                      # front panel extends this far below the case: catches a shelf/rig edge, tilts the keyer ~4 deg
 SCREW_D = 3.3                  # M3 clearance
 

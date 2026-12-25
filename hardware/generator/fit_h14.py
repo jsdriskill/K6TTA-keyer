@@ -19,7 +19,7 @@ def chk(name, value, ok, unit="mm"):
     checks.append((name, value, ok, unit))
 
 
-IN_X, IN_Y = G.BOX_W / 2 - G.WALL, G.BOX_H / 2 - G.WALL          # inside opening half-sizes
+IN_X, IN_Y = G.SIDE_IN / 2, G.BOX_H / 2 - G.WALL                 # inside opening half-sizes
 SCREWS = [(sx * G.SCREW_DX / 2, sy * G.SCREW_DY / 2) for sx in (-1, 1) for sy in (-1, 1)]
 BOSS_R, HEAD_R = 3.0, 2.8                                         # screw boss behind the panel, M3 pan head
 
@@ -144,7 +144,7 @@ print("ALL OK" if not bad else "%d to check" % bad)
 
 # ---- views
 def panel_ax(ax, title, lip=0.0):
-    ax.add_patch(FancyBboxPatch((-G.BOX_W / 2, -G.BOX_H / 2 - lip), G.BOX_W, G.BOX_H + lip, boxstyle="round,pad=0,rounding_size=3",
+    ax.add_patch(FancyBboxPatch((-G.BOX_W / 2, -G.BOX_H / 2 - lip), G.BOX_W, G.BOX_H + lip, boxstyle="round,pad=0,rounding_size=%g" % PNL.R_CORNER,
                                 fc="#161616", ec="k"))
     if lip:
         ax.axhline(-G.BOX_H / 2, xmin=0.02, xmax=0.98, c="#888", lw=0.6, ls=":")

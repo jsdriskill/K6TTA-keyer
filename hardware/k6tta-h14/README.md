@@ -1,6 +1,7 @@
 # K6TTA keyer: single board for the YG-H14 aluminium case (draft v0.1, unrouted)
 
-One board plus two PCB end panels for the Yongucase **YG-H14** extrusion (97 x 40 mm, length cut to order).
+One board plus two PCB end panels for the 97 x 40 mm aluminium extrusion sold as **YG-H14** (length cut to order).
+The geometry follows the vendor's drawing, Foshan Pumay **PB012 97x40**.
 The circuit is the v0.1 main + front board circuit on one board. It has three changes:
 
 * The 4N35 base (pin 6) is left open, so there is no R4.
@@ -26,8 +27,11 @@ H14_LEN=90 python3 fit_h14.py ../previews
 
 ## How it goes together
 
-* The board is 86.6 mm wide and slides into the **upper** pair of slots **with its parts facing down**, so
-  everything hangs below it. The board is 0.6 mm shorter than the case; each end panel is 0.3 mm from a board end.
+* The case is two identical 20 mm half-shells. Each has a 2 mm PCB slot 6-8 mm in from its outer face, so the
+  upper slot's centre is 33 mm above the bottom. The slot bottoms are 93 mm apart; the side walls' inner faces
+  are 87 mm apart.
+* The board is 92.4 mm wide (0.3 mm clearance in the slots, 2.7 mm of each edge inside a slot). It slides into
+  the **upper** pair of slots **with its parts facing down**, so everything hangs below it. The board is 0.6 mm shorter than the case; each end panel is 0.3 mm from a board end.
 * **Front edge:**
   * The EC11B encoder's bushing shoulder sits on the inside of the front panel, and its nut clamps the panel.
     This also holds the board.
@@ -40,7 +44,7 @@ H14_LEN=90 python3 fit_h14.py ../previews
   * The RK09K volume pot; its knurled shaft comes 11.6 mm out of the panel.
   * A speaker grille of 1.8 mm holes in the lower half.
 * **Speaker:** a 36 mm speaker lies on the case floor, behind the OLED, and plugs into J4. In a 90 mm case
-  the middle of the case is empty below the board (31 mm high); even under the RP2040-Zero there is 16 mm.
+  the middle of the case is empty below the board (30 mm high); even under the RP2040-Zero there is 15 mm.
 
 Front panel, left to right: OLED window, buttons 1-2-3 (arrows above 1 and 3, numbers below), encoder (20 mm knob).
 The front panel runs 6 mm below the case (`LIP` in `panels_h14.py`). The lip hooks over the edge of whatever the
@@ -54,12 +58,14 @@ Rear panel seen from behind, left to right: VOL, PHONES, USB, RIG, KEY, and the 
 |---|---|
 | Electronics only (front parts about 10 mm deep, rear group about 25 mm deep) | 36 mm |
 | With the 36 mm speaker lying flat on the floor | 42 mm |
-| This build | 90 mm (Yongucase standard); the board is 89.4 mm long |
+| This build | 90 mm; the board is 89.4 mm long |
 
 ## Assembly notes
 
 * **Top side:** trim every lead on the board's top side (the side facing up in the case) to 2 mm or less,
-  including the RP2040-Zero and 4N35 socket tails. Only 3.2 mm is left under the lid.
+  including the RP2040-Zero and 4N35 socket tails. 4.2 mm is left under the lid, but an M3 screw channel runs
+  along each top corner, 1.75 mm above the board and reaching 1 mm in from the side walls. The outermost pads
+  clear it by 0.9 mm.
 * **OLED header:**
   1. Solder J5's right-angle header to the board with the pins pointing forward.
   2. Slide the OLED module onto the pins, with its glass toward the front and its pin row at the top.
@@ -74,11 +80,11 @@ Rear panel seen from behind, left to right: VOL, PHONES, USB, RIG, KEY, and the 
 
 ## Check before ordering
 
-1. **Slot height:** the drawing gives 28 mm between the two slot pairs. I have assumed that is centre to
-   centre and symmetric, putting the upper slot's centre 34 mm above the bottom. Every panel hole height
-   depends on it. Measure a real case (or ask Yongucase) before ordering the panels.
-2. **Panel corners:** the outer corner radius is taken as 3 mm. The panels match the case outline only if
-   that is right; it is cosmetic.
+1. **Slot height:** taken from the vendor's drawing (Pumay PB012 97x40): upper slot centre 33 mm above the
+   bottom. Every panel hole height depends on it, so check it on the first sample case (the slot's top edge
+   should be 6.0 mm below the top surface).
+2. **Panel corners:** R2.5, from the drawing. The vendor's own end panels are 97.3 x 40 x 1.5; these PCB
+   panels are 97.0 x 40 (front 46 with the lip), so they sit flush with the extrusion.
 3. **Footprints:** the EC11B footprint is drawn from the Alps catalogue (drawing No. 2). The SJ1-3525N is
    the KiCad one from the v0.1 board. The PTS645 and RK09K are KiCad library footprints. Check them against
    real parts (a 1:1 print is enough).
@@ -97,5 +103,5 @@ Rear panel seen from behind, left to right: VOL, PHONES, USB, RIG, KEY, and the 
 | U2 | 4N35 (+ optional DIP-6 socket) | | Pin 6 not connected |
 | R8 | 22 ohm 1/2 W axial | | Speaker level |
 | J4 | JST XH 2-pin + plug | | Speaker lead |
-| | YG-H14 case, 97 x 40, length to order | | 8 x M3 screws come with it |
+| | YG-H14 / Pumay PB012 case, 97 x 40, length to order | | 8 x M3 screws come with it |
 | | 36 mm 8 ohm speaker | | Lies on the floor |

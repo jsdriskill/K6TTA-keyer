@@ -26,12 +26,14 @@ for board, r in rep.items():
         for (num, gx, gy, sx, sy, net, kind) in pads:
             if gx - sx / 2 < x1 + 0.5 or gx + sx / 2 > x2 - 0.5 or gy - sy / 2 < y1 + 0.5 or gy + sy / 2 > y2 - 0.5:
                 problems.append("%s: pad %s.%s near/over board edge at (%.2f, %.2f)" % (board, p["ref"], num, gx, gy))
-    # side edges run in the extrusion slots: keep pads 1.5 mm clear of them
+    # side edges run in the extrusion slots: keep pads 1.5 mm clear of the side walls' inner faces
+    # (top-side lead ends must also miss the M3 screw channels just above the slot)
+    ws = gen_h14.SLOT_STRIP
     for p, pads, bb in geo:
         for (num, gx, gy, sx, sy, net, kind) in pads:
-            if gx - sx / 2 < x1 + 1.5 or gx + sx / 2 > x2 - 1.5:
-                problems.append("%s: pad %s.%s within 1.5 mm of a slot edge" % (board, p["ref"], num))
-        if bb and (bb[0] < x1 + 0.8 or bb[2] > x2 - 0.8):
+            if gx - sx / 2 < x1 + ws + 1.5 or gx + sx / 2 > x2 - ws - 1.5:
+                problems.append("%s: pad %s.%s within 1.5 mm of a side wall" % (board, p["ref"], num))
+        if bb and (bb[0] < x1 + ws + 0.8 or bb[2] > x2 - ws - 0.8):
             problems.append("%s: %s courtyard enters the slot strip" % (board, p["ref"]))
     # pad-to-pad spacing between different nets / parts
     allpads = [(p["ref"], *pd) for p, pads, _ in geo for pd in pads]

@@ -1,4 +1,4 @@
-"""K6TTA keyer, single board for the Yongucase YG-H14 extrusion (97 x 40 mm, length L).
+"""K6TTA keyer, single board for the 97 x 40 mm extrusion (Foshan Pumay PB012 97x40, sold as YG-H14), length L.
 
 The board slides into the UPPER pair of slots with its component side (F.Cu) facing DOWN, so every part hangs
 below it. All front controls sit on the front edge, all connectors on the rear edge; the end panels are PCBs
@@ -16,23 +16,29 @@ import os, sys, math
 
 # ----------------------------------------------------------------- box and board geometry (mm)
 BOX_W, BOX_H = 97.0, 40.0
-WALL = 2.0                    # YG-H14 drawing: 36 mm inside height
-SLOT_PITCH = 28.0             # drawing: 28 between the two slot pairs (assumed centre to centre, symmetric)
-SLOT_BOTTOMS = 87.0           # drawing: distance between the bottoms of the two slots
+WALL = 2.0                    # top and bottom walls (36 mm inside height)
+# Profile from the vendor's drawing (Pumay PB012,97,40): two identical 20 mm half-shells. In each half the
+# PCB slot is 2.0 wide, 6.0-8.0 mm in from that half's outer face, and the slot bottoms are 93 apart.
+# Below and above the slot the side walls' inner faces are 87 apart (5.0 in from the outside), and an M3
+# screw channel runs along each corner, centre 3.75 from both outer faces (89.5 x 32.5 end-panel screws).
+SLOT_C = BOX_H / 2 - 7.0      # slot centre above the box centre (13.0)
+SLOT_BOTTOMS = 93.0           # distance between the bottoms of the two slots
+SIDE_IN = 87.0                # distance between the side walls' inner faces
 SCREW_DX, SCREW_DY = 89.5, 32.5
 PCB_T = 1.6
-BOARD_W = 86.6                # 0.2 mm clearance each side in the slots
+BOARD_W = 92.4                # 0.3 mm clearance each side in the slots; edges run 2.7 mm into the slots
+SLOT_STRIP = (BOARD_W - SIDE_IN) / 2   # width of each edge strip that is inside a slot
 PANEL_GAP = 0.3               # board end to end-panel inner face
 if __name__ == "__main__" and len(sys.argv) > 2:
     os.environ["H14_LEN"] = sys.argv[2]
 L = float(os.environ.get("H14_LEN", "90"))   # extrusion length
 
-X0, Y0 = 100.0, 100.0
-XC = X0 + BOARD_W / 2
+XC, Y0 = 143.3, 100.0      # board centre line (parts are placed in absolute X around it)
+X0 = XC - BOARD_W / 2
 Y_FI = Y0 - PANEL_GAP         # front panel inner face
 Y_RI = Y_FI + L               # rear panel inner face
 Y_BE = Y_RI - PANEL_GAP       # board rear edge
-F_Y = SLOT_PITCH / 2 - PCB_T / 2   # component side of the board, panel coordinates (board centred in the slot)
+F_Y = SLOT_C - PCB_T / 2   # component side of the board, panel coordinates (board centred in the slot)
 
 # heights of features below the board (above its component side), from datasheets / measurements
 H_ENC = 6.5          # Alps EC11B: shaft centre above PCB
@@ -197,7 +203,7 @@ parts = [
 oled_mod = (XC + FX_OLED - 27.3 / 2, Y_FI + 0.3, XC + FX_OLED + 27.3 / 2, Y_FI + 0.3 + 3.4)
 NAME = "k6tta-h14"
 gen.EXTRA_NOTES[NAME] = [
-    "Single board for the Yongucase YG-H14 (97 x 40) extrusion: slides into the UPPER slots with this component side facing DOWN.",
+    "Single board for the 97 x 40 extrusion (Pumay PB012 / YG-H14): slides into the UPPER slots with this component side facing DOWN.",
     "Front edge: SW1 EC11B horizontal encoder (mounting surface on the front panel), SW2-SW4 PTS645VL83 right-angle buttons, J5 OLED header.",
     "Rear edge: J1 KEY, J2 RIG, U1 USB-C, J3 PHONES, RV1 volume (RK09K). 4N35 base (pin 6) left open.",
     "RV1 is a rheostat: pin 3 = VOL_IN, pins 1 and 2 = HP, so clockwise is louder. Circuit otherwise as the v0.1 main + front boards.",
