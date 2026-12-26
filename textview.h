@@ -12,7 +12,7 @@
 #define TEXT_COLS 11
 
 void textview_put(char c);                  /* ' ' = word space; others are shown as given */
-void textview_reset(void);                  /* blank the screen model (encoder 3 s hold) */
+void textview_reset(void);                  /* blank the screen model (encoder double click) */
 bool textview_started(void);                /* any character since boot */
 const char *textview_line(int row);         /* TEXT_COLS characters, padded with spaces, NUL-terminated */
 

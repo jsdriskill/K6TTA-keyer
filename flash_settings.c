@@ -26,6 +26,7 @@ void settings_init(void) {
         sys_config.first_extension = 0;
         sys_config.show_text = 1;
         sys_config.vband = VBAND_OFF;
+        sys_config.volume = VOLUME_MAX;
         memset(sys_config.messages, 0, sizeof(sys_config.messages));
         settings_save();
     }
@@ -39,6 +40,12 @@ void settings_init(void) {
     /* Saves from before the VBand setting have erased flash (0xFF) there. */
     if (sys_config.vband > VBAND_PADDLE) {
         sys_config.vband = VBAND_OFF;
+    }
+
+    /* Saves from before the volume setting have erased flash (0xFF) there:
+     * full volume, as the sidetone always was. */
+    if (sys_config.volume > VOLUME_MAX) {
+        sys_config.volume = VOLUME_MAX;
     }
 
     /* Older saves have erased flash (0xFF) where the messages now live; any

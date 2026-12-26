@@ -364,12 +364,42 @@ static void render_menu_page(uint8_t menu_item) {
     display_render_text(page, (uint8_t)((SCREEN_W - (int)strlen(page) * 6 + 1) / 2), 56);
 }
 
+/* Volume page, opened by a click on the home screen: what is being changed on
+ * the top line and the level, inverted, below it (as a setup page), with a
+ * reminder of how to leave at the bottom. */
+static bool volume_view_on;
+
+void display_volume_view(bool on) {
+    volume_view_on = on;
+}
+
+static void render_volume_page(void) {
+    char value[16];
+    if (sys_config.volume == 0) {
+        snprintf(value, sizeof(value), "OFF");
+    } else if (sys_config.volume >= VOLUME_MAX) {
+        snprintf(value, sizeof(value), "MAX");
+    } else {
+        snprintf(value, sizeof(value), "%d", sys_config.volume);
+    }
+    int y0 = (SCREEN_H - 2 * BIG_PITCH_Y) / 2;
+    render_big_string_centered("VOLUME", y0, false);
+    render_big_string_centered(value, y0 + BIG_PITCH_Y, true);
+    const char *hint = "CLICK TO SET";
+    display_render_text(hint, (uint8_t)((SCREEN_W - (int)strlen(hint) * 6 + 1) / 2), 56);
+}
+
 void display_render(bool menu_active, uint8_t menu_item) {
     memset(frame_buffer, 0x00, sizeof(frame_buffer));
     char line[32];
 
     if (msg_edit_active()) {
         render_message_editor();
+        return;
+    }
+
+    if (!menu_active && volume_view_on) {
+        render_volume_page();
         return;
     }
 

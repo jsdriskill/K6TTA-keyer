@@ -103,7 +103,7 @@ int8_t encoder_get_delta(void) {
  * held, and its release then reports nothing. Holding does not repeat. */
 #define ENC_SW_PRESS_MS    20
 #define ENC_SW_RELEASE_MS  50
-#define ENC_SW_LONG_MS     3000
+#define ENC_SW_LONG_MS     1000
 
 static bool sw_pressed;         /* debounced state */
 static bool sw_cand;            /* raw level being timed */
